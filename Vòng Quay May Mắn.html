@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vòng Quay May Mắn - Lễ Hội Vàng</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --jade-deep: #042f2e;
+      --jade-mid: #064e3b;
+      --jade-teal: #0f766e;
+      --gold-warm: #f59e0b;
+      --gold-bright: #fbbf24;
+      --gold-cream: #fef08a;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 50% 12%, #0f766e 0%, #064e3b 45%, #042f2e 82%, #021c1b 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Họa tiết lưới hình học Á Đông tinh tế chìm ở nền */
+    .oriental-lattice-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.11;
+      background-color: transparent;
+      background-image:
+        linear-gradient(30deg, #fbbf24 12%, transparent 12.5%, transparent 87%, #fbbf24 87.5%, #fbbf24),
+        linear-gradient(150deg, #fbbf24 12%, transparent 12.5%, transparent 87%, #fbbf24 87.5%, #fbbf24),
+        linear-gradient(30deg, #fbbf24 12%, transparent 12.5%, transparent 87%, #fbbf24 87.5%, #fbbf24),
+        linear-gradient(150deg, #fbbf24 12%, transparent 12.5%, transparent 87%, #fbbf24 87.5%, #fbbf24),
+        linear-gradient(60deg, rgba(251, 191, 36, 0.55) 25%, transparent 25.5%, transparent 75%, rgba(251, 191, 36, 0.55) 75%, rgba(251, 191, 36, 0.55)),
+        linear-gradient(60deg, rgba(251, 191, 36, 0.55) 25%, transparent 25.5%, transparent 75%, rgba(251, 191, 36, 0.55) 75%, rgba(251, 191, 36, 0.55));
+      background-size: 64px 112px;
+      background-position: 0 0, 0 0, 32px 56px, 32px 56px, 0 0, 32px 56px;
+    }
+
+    .font-luxury {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    .gold-title-gradient {
+      background: linear-gradient(180deg, #ffffff 0%, #fef08a 30%, #fbbf24 65%, #d97706 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.65));
+    }
+
+    .gold-card {
+      background: linear-gradient(165deg, rgba(6, 78, 59, 0.88) 0%, rgba(4, 47, 46, 0.95) 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.45);
+      box-shadow:
+        0 14px 36px -8px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(254, 240, 138, 0.25);
+    }
+
+    /* Khung viền ngoài vòng quay */
+    .wheel-bezel {
+      position: relative;
+      border-radius: 50%;
+      padding: 14px;
+      background: conic-gradient(
+        from 0deg,
+        #b45309 0deg,
+        #fef08a 45deg,
+        #d97706 90deg,
+        #fbbf24 135deg,
+        #92400e 180deg,
+        #fef08a 225deg,
+        #d97706 270deg,
+        #fbbf24 315deg,
+        #b45309 360deg
+      );
+      box-shadow:
+        0 0 42px rgba(251, 191, 36, 0.35),
+        0 20px 45px rgba(0, 0, 0, 0.8),
+        inset 0 0 14px rgba(120, 53, 15, 0.9);
+    }
+
+    /* Đèn LED nhấp nháy quanh viền */
+    .perimeter-led {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: #fef08a;
+      box-shadow: 0 0 8px #fbbf24, 0 0 14px #f59e0b;
+      animation: pulseLed 1.1s infinite alternate ease-in-out;
+    }
+
+    .perimeter-led.alt {
+      background: #ffffff;
+      box-shadow: 0 0 9px #fef08a, 0 0 16px #fbbf24;
+      animation-delay: 0.55s;
+    }
+
+    @keyframes pulseLed {
+      0% {
+        opacity: 0.35;
+        transform: translate(-50%, -50%) scale(0.8);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.22);
+      }
+    }
+
+    /* Kim chỉ mũi tên đỉnh vòng quay */
+    .top-pointer {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      transform-origin: 50% 18%;
+      transition: transform 0.07s ease-out;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.7));
+    }
+
+    .top-pointer.tick-kick {
+      transform: translateX(-50%) rotate(-18deg);
+    }
+
+    /* Nút tâm gọn gàng (khoảng 13% bán kính) để chừa không gian rộng cho chữ */
+    .compact-hub-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 14.5%;
+      height: 14.5%;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 50%;
+      z-index: 25;
+      background: radial-gradient(circle at 30% 28%, #fef9c3 0%, #fbbf24 52%, #92400e 100%);
+      border: 3px solid #fffbeb;
+      box-shadow: 0 5px 16px rgba(0, 0, 0, 0.7), inset 0 2px 5px rgba(255, 255, 255, 0.85);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .compact-hub-btn:hover:not(:disabled) {
+      transform: translate(-50%, -50%) scale(1.07);
+      filter: brightness(1.08);
+    }
+
+    .compact-hub-btn:active:not(:disabled) {
+      transform: translate(-50%, -50%) scale(0.95);
+    }
+
+    .compact-hub-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.85;
+    }
+
+    .btn-primary-gold {
+      background: linear-gradient(180deg, #fef08a 0%, #fbbf24 45%, #d97706 100%);
+      color: #1c1202;
+      border: 1.5px solid #fef9c3;
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      transition: all 0.18s ease;
+    }
+
+    .btn-primary-gold:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px rgba(251, 191, 36, 0.52);
+      filter: brightness(1.05);
+    }
+
+    .btn-primary-gold:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary-trial {
+      background: linear-gradient(180deg, rgba(15, 118, 110, 0.45) 0%, rgba(4, 47, 46, 0.88) 100%);
+      color: #fef08a;
+      border: 1.5px solid rgba(251, 191, 36, 0.6);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      transition: all 0.18s ease;
+    }
+
+    .btn-secondary-trial:hover:not(:disabled) {
+      background: linear-gradient(180deg, rgba(15, 118, 110, 0.68) 0%, rgba(6, 78, 59, 0.95) 100%);
+      border-color: #fef08a;
+    }
+
+    .btn-secondary-trial:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    #confettiLayer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 70;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(4, 47, 46, 0.7);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(251, 191, 36, 0.55);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-400 selection:text-teal-950">
+  <div class="oriental-lattice-bg" aria-hidden="true"></div>
+  <canvas id="confettiLayer"></canvas>
+
+  <div class="relative z-10 max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+    <!-- 1. THANH TOP BAR -->
+    <header class="w-full flex flex-wrap items-center justify-between gap-2.5 px-3.5 sm:px-5 py-3 rounded-2xl gold-card mb-5 sm:mb-7">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-amber-200 via-amber-400 to-amber-700 p-0.5 flex-shrink-0 shadow-md">
+          <div class="w-full h-full rounded-full bg-teal-950 flex items-center justify-center text-amber-300 text-lg sm:text-xl">
+            👑
+          </div>
+        </div>
+        <div class="min-w-0">
+          <span class="inline-block text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-amber-400/20 text-amber-300 border border-amber-400/40">
+            SỰ KIỆN TRI ÂN
+          </span>
+          <h2 class="text-sm sm:text-lg font-extrabold text-white truncate mt-0.5">
+            Vòng Quay May Mắn - Lễ Hội Vàng
+          </h2>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Nút Bật/Tắt Âm Thanh -->
+        <button id="soundToggleBtn" type="button" aria-label="Bật hoặc tắt âm thanh"
+          class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-teal-900/90 hover:bg-teal-800 border border-amber-400/45 flex items-center justify-center text-amber-300 transition active:scale-95">
+          <svg id="iconSoundOn" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <svg id="iconSoundOff" class="w-5 h-5 hidden text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+          </svg>
+        </button>
+
+        <!-- Nút Cài đặt & Lịch sử -->
+        <button id="openAdminModalBtn" type="button"
+          class="flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-teal-950 font-extrabold text-xs sm:text-sm shadow-md transition active:scale-95">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span>Cài đặt &amp; Lịch sử</span>
+          <span id="historyBadgeCount" class="inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full bg-teal-950 text-amber-300 text-xs font-black">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- TIÊU ĐỀ CHÍNH -->
+    <section class="text-center mb-6 sm:mb-8">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-teal-900/80 border border-amber-400/50 mb-3 shadow">
+        <span class="text-xs sm:text-sm font-extrabold tracking-wide text-amber-300">
+          ✨ LỄ HỘI VÀNG • RINH VÀNG 9999 &amp; VOUCHER ĐẶC QUYỀN ✨
+        </span>
+      </div>
+      <h1 class="font-luxury text-3xl sm:text-5xl font-black uppercase tracking-tight gold-title-gradient mb-2">
+        Vòng Quay May Mắn
+      </h1>
+      <p class="text-xs sm:text-base text-teal-100/90 max-w-2xl mx-auto leading-relaxed">
+        Mỗi ngày mỗi khách hàng được <strong class="text-amber-300">quay thưởng chính thức 1 lần</strong> và có thể <strong class="text-amber-300">quay thử 3 lần</strong> để trải nghiệm trước khi nhận giải.
+      </p>
+    </section>
+
+    <!-- KHU VỰC CHÍNH: VÒNG QUAY + FORM NHẬP THÔNG TIN -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+      <!-- CỘT VÒNG QUAY -->
+      <div class="lg:col-span-7 flex flex-col items-center justify-center">
+        <div class="relative flex items-center justify-center my-2">
+          <!-- Kim chỉ trên đỉnh -->
+          <div id="wheelPointer" class="top-pointer">
+            <svg width="46" height="56" viewBox="0 0 46 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M23 54C23 54 42 32.5 42 20C42 9.50659 33.4934 1 23 1C12.5066 1 4 9.50659 4 20C4 32.5 23 54 23 54Z" fill="url(#needleRed)" stroke="#FFFBEB" stroke-width="2.5"/>
+              <circle cx="23" cy="19" r="7" fill="#FEF08A" stroke="#78350F" stroke-width="2"/>
+              <defs>
+                <linearGradient id="needleRed" x1="23" y1="1" x2="23" y2="54" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#EF4444"/>
+                  <stop offset="1" stop-color="#7F1D1D"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+
+          <!-- Vòng viền vàng & đèn LED -->
+          <div id="wheelBezel" class="wheel-bezel">
+            <div id="ledRing" class="absolute inset-0 pointer-events-none"></div>
+
+            <div class="relative rounded-full overflow-hidden bg-teal-950 shadow-inner">
+              <canvas id="luckyWheelCanvas" width="800" height="800" class="block w-full h-full"></canvas>
+            </div>
+
+            <!-- Nút tâm gọn gàng (~13% bán kính) -->
+            <button id="centerHubBtn" type="button" class="compact-hub-btn" title="Quay thưởng chính thức">
+              <span class="text-[9px] sm:text-[10px] font-black text-teal-950 leading-none">QUAY</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Chỉ báo lượt quay còn lại trong ngày -->
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5 text-xs sm:text-sm">
+          <div class="px-3.5 py-1.5 rounded-full bg-teal-950/85 border border-amber-400/45 text-teal-100">
+            Quay chính thức hôm nay: <strong id="officialRemainingText" class="text-amber-300">1/1 lượt</strong>
+          </div>
+          <div class="px-3.5 py-1.5 rounded-full bg-teal-950/85 border border-amber-400/45 text-teal-100">
+            Quay thử hôm nay: <strong id="trialRemainingText" class="text-emerald-300">3/3 lượt</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- CỘT FORM NHẬP THÔNG TIN & NÚT QUAY -->
+      <div class="lg:col-span-5 w-full max-w-md mx-auto">
+        <div class="gold-card rounded-3xl p-5 sm:p-6">
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-amber-400/25">
+            <h3 class="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">
+              <span>📝</span> Thông Tin Khách Hàng
+            </h3>
+            <span id="currentDateBadge" class="text-xs font-bold text-amber-200 bg-teal-900/90 px-2.5 py-1 rounded-lg border border-amber-400/30"></span>
+          </div>
+
+          <!-- Hộp thông báo validation / giới hạn -->
+          <div id="formAlertBanner" class="hidden mb-4 p-3 rounded-xl text-xs sm:text-sm font-semibold border"></div>
+
+          <form id="participantForm" class="space-y-4" novalidate>
+            <div>
+              <label for="fullNameInput" class="block text-xs sm:text-sm font-bold text-amber-100 mb-1.5">
+                Họ và tên <span class="text-amber-400">*</span>
+              </label>
+              <input id="fullNameInput" type="text" autocomplete="name" placeholder="Nhập họ và tên của bạn..."
+                class="w-full px-4 py-3 rounded-xl bg-teal-950/80 border border-amber-400/35 text-white placeholder-teal-400/60 text-sm font-medium focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/30 transition" />
+            </div>
+
+            <div>
+              <label for="phoneInput" class="block text-xs sm:text-sm font-bold text-amber-100 mb-1.5">
+                Số điện thoại <span class="text-amber-400">*</span>
+              </label>
+              <input id="phoneInput" type="tel" inputmode="numeric" maxlength="11" placeholder="VD: 0912345678"
+                class="w-full px-4 py-3 rounded-xl bg-teal-950/80 border border-amber-400/35 text-white placeholder-teal-400/60 text-sm font-medium focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/30 transition" />
+              <p class="mt-1.5 text-[11px] sm:text-xs text-teal-200/80">
+                Nhập số điện thoại 10 số (bắt đầu bằng 0) để nhận mã phiếu trúng thưởng chính thức.
+              </p>
+            </div>
+
+            <div class="pt-2 space-y-3">
+              <button id="officialSpinBtn" type="button"
+                class="w-full py-3.5 px-4 rounded-2xl btn-primary-gold font-black text-sm sm:text-base tracking-wide uppercase flex items-center justify-center gap-2">
+                <span>🏆</span>
+                <span>BẮT ĐẦU QUAY THƯỞNG</span>
+              </button>
+
+              <button id="trialSpinBtn" type="button"
+                class="w-full py-3 px-4 rounded-2xl btn-secondary-trial font-extrabold text-xs sm:text-sm tracking-wide uppercase flex items-center justify-center gap-2">
+                <span>🎯</span>
+                <span id="trialSpinBtnLabel">QUAY THỬ (CÒN 3/3 LƯỢT)</span>
+              </button>
+            </div>
+          </form>
+
+          <div class="mt-4 pt-3 border-t border-amber-400/20 text-[11px] sm:text-xs text-teal-200/85 space-y-1.5">
+            <p class="flex items-start gap-2">
+              <span class="text-amber-400 font-bold">•</span>
+              <span><strong>Quay thử (tối đa 3 lượt/ngày):</strong> Chỉ dùng để trải nghiệm, <u>không áp dụng trúng thưởng</u> và không lưu lịch sử nhận quà.</span>
+            </p>
+            <p class="flex items-start gap-2">
+              <span class="text-amber-400 font-bold">•</span>
+              <span><strong>Quay thưởng chính thức (1 lượt/ngày/SĐT):</strong> Cấp mã phiếu xác nhận để đối chiếu nhận quà tại quầy.</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- THẺ THAM CHIẾU: DANH SÁCH 8 GIẢI THƯỞNG RÕ RÀNG -->
+    <section class="mt-8 sm:mt-10 gold-card rounded-3xl p-4 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-amber-400/25">
+        <h3 class="text-lg sm:text-xl font-extrabold text-amber-300 flex items-center gap-2">
+          <span>🎁</span> Danh sách 8 giải thưởng
+        </h3>
+        <span class="text-xs sm:text-sm font-semibold text-teal-200">
+          Áp dụng cho lượt quay thưởng chính thức trong ngày
+        </span>
+      </div>
+
+      <div id="prizeReferenceGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <!-- Render bằng JS -->
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL KẾT QUẢ (PHIẾU TRÚNG THƯỞNG CHÍNH THỨC HOẶC KẾT QUẢ QUAY THỬ) -->
+  <div id="outcomeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-3xl bg-gradient-to-b from-teal-900 to-teal-950 border-2 border-amber-400 p-5 sm:p-6 text-center shadow-2xl">
+      <div id="outcomeBadge" class="inline-block px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider mb-3 bg-amber-400 text-teal-950">
+        PHIẾU QUÀ TẶNG CHÍNH THỨC
+      </div>
+
+      <div id="outcomeIcon" class="w-20 h-20 mx-auto mb-3 rounded-2xl bg-teal-950/90 border-2 border-amber-300/70 flex items-center justify-center text-4xl shadow-lg">
+        👑
+      </div>
+
+      <h3 id="outcomeTitle" class="font-luxury text-2xl sm:text-3xl font-black gold-title-gradient mb-1">
+        CHÚC MỪNG TRÚNG GIẢI!
+      </h3>
+      <p id="outcomeSubtitle" class="text-xs sm:text-sm text-teal-100 mb-3">
+        Phần quà của bạn trên vòng quay:
+      </p>
+
+      <div class="p-4 rounded-2xl bg-teal-950 border border-amber-400/70 mb-4 shadow-inner">
+        <p id="outcomePrizeText" class="text-base sm:text-lg font-black text-amber-300 leading-snug"></p>
+      </div>
+
+      <!-- Khối phiếu xác nhận khi quay chính thức -->
+      <div id="officialReceiptBlock" class="hidden text-left bg-teal-900/70 border border-amber-400/40 rounded-2xl p-3.5 mb-4 space-y-2 text-xs sm:text-sm">
+        <div class="flex justify-between gap-2">
+          <span class="text-teal-200">Họ và tên:</span>
+          <span id="receiptName" class="font-bold text-white text-right"></span>
+        </div>
+        <div class="flex justify-between gap-2">
+          <span class="text-teal-200">Số điện thoại:</span>
+          <span id="receiptPhone" class="font-bold text-amber-300 text-right"></span>
+        </div>
+        <div class="flex justify-between gap-2">
+          <span class="text-teal-200">Thời gian:</span>
+          <span id="receiptTime" class="font-semibold text-teal-100 text-right"></span>
+        </div>
+        <div class="flex justify-between items-center gap-2 pt-2 border-t border-amber-400/25">
+          <span class="text-teal-200">Mã phiếu:</span>
+          <div class="flex items-center gap-2">
+            <span id="receiptCode" class="font-mono font-black text-amber-300 bg-teal-950 px-2.5 py-1 rounded-lg border border-amber-400/50"></span>
+            <button id="copyReceiptBtn" type="button"
+              class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-teal-950 font-extrabold text-xs transition active:scale-95">
+              Copy
+            </button>
+          </div>
+        </div>
+        <p id="copyReceiptFeedback" class="hidden text-xs text-emerald-300 font-semibold text-right"></p>
+        <p class="text-[11px] sm:text-xs text-amber-200 font-semibold text-center pt-1">
+          📸 Vui lòng chụp lại màn hình phiếu này để đối chiếu khi nhận quà!
+        </p>
+      </div>
+
+      <!-- Khối thông báo khi quay thử -->
+      <div id="trialNoticeBlock" class="hidden bg-amber-500/15 border border-amber-400/60 rounded-2xl p-3.5 mb-4 text-xs sm:text-sm text-amber-100 leading-relaxed">
+        <strong>Lưu ý lượt quay thử:</strong> Kết quả này chỉ dành cho lượt quay thử trải nghiệm và <strong>không áp dụng trúng thưởng</strong>. Hãy nhập Họ tên &amp; Số điện thoại rồi nhấn <strong>BẮT ĐẦU QUAY THƯỞNG</strong> để quay nhận quà thật!
+      </div>
+
+      <button id="closeOutcomeModalBtn" type="button"
+        class="w-full py-3 rounded-xl btn-primary-gold font-black text-sm uppercase tracking-wide">
+        ĐÓNG CỬA SỔ
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL QUẢN TRỊ: CÀI ĐẶT & LỊCH SỬ -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm">
+    <div class="w-full max-w-3xl max-h-[92vh] flex flex-col rounded-3xl bg-teal-950 border-2 border-amber-400/60 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 bg-teal-900/90 border-b border-amber-400/25">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">⚙️</span>
+          <h3 class="text-base sm:text-lg font-extrabold text-amber-300">Cài Đặt &amp; Lịch Sử Trúng Thưởng</h3>
+        </div>
+        <button id="closeAdminModalBtn" type="button"
+          class="w-9 h-9 rounded-full bg-teal-800 hover:bg-teal-700 text-amber-200 font-bold flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+
+      <!-- Tab chuyển đổi -->
+      <div class="flex border-b border-amber-400/25 bg-teal-950 px-4 pt-2 gap-2">
+        <button id="tabHistoryBtn" type="button"
+          class="px-4 py-2.5 text-xs sm:text-sm font-extrabold rounded-t-xl border-b-2 border-amber-400 text-amber-300 bg-teal-900/60">
+          📋 Lịch sử trúng thưởng
+        </button>
+        <button id="tabSettingsBtn" type="button"
+          class="px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-transparent text-teal-200 hover:text-amber-200">
+          🎛️ Cài đặt tỷ lệ &amp; PIN
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1">
+        <!-- TAB LỊCH SỬ -->
+        <div id="historyPanel" class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <input id="historySearchInput" type="text" placeholder="🔍 Tìm theo tên, số điện thoại, mã phiếu hoặc giải..."
+              class="flex-1 min-w-[210px] px-3.5 py-2.5 rounded-xl bg-teal-900/80 border border-amber-400/35 text-white placeholder-teal-400/60 text-xs sm:text-sm focus:outline-none focus:border-amber-400" />
+            <div class="flex items-center gap-2">
+              <button id="copyAllHistoryBtn" type="button"
+                class="px-3.5 py-2.5 rounded-xl bg-teal-800 hover:bg-teal-700 text-amber-300 font-bold text-xs sm:text-sm border border-amber-400/35 transition">
+                📋 Copy danh sách
+              </button>
+              <button id="exportCsvBtn" type="button"
+                class="px-3.5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-teal-950 font-extrabold text-xs sm:text-sm transition">
+                📥 Xuất CSV
+              </button>
+            </div>
+          </div>
+
+          <div id="adminNoticeBox" class="hidden p-3 rounded-xl bg-teal-900 border border-amber-400/50 text-amber-200 text-xs sm:text-sm font-semibold"></div>
+
+          <div class="overflow-x-auto rounded-2xl border border-amber-400/25">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-teal-900 text-amber-300 border-b border-amber-400/25">
+                  <th class="py-3 px-3 font-extrabold">#</th>
+                  <th class="py-3 px-3 font-extrabold">Họ và tên</th>
+                  <th class="py-3 px-3 font-extrabold">Số điện thoại</th>
+                  <th class="py-3 px-3 font-extrabold">Giải thưởng</th>
+                  <th class="py-3 px-3 font-extrabold">Mã &amp; Thời gian</th>
+                </tr>
+              </thead>
+              <tbody id="historyTableBody" class="divide-y divide-teal-800/70 bg-teal-950/60"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB CÀI ĐẶT -->
+        <div id="settingsPanel" class="hidden space-y-5">
+          <!-- Khóa PIN -->
+          <div id="pinGateBox" class="p-5 sm:p-6 rounded-2xl bg-teal-900/55 border border-amber-400/35 text-center space-y-3">
+            <div class="text-3xl">🔐</div>
+            <h4 class="text-base font-extrabold text-amber-300">Xác Thực Quản Trị Viên</h4>
+            <p class="text-xs sm:text-sm text-teal-200">
+              Nhập mã PIN quản trị (mặc định: <code class="text-amber-300 font-black">1234</code>) để chỉnh tỷ lệ trúng thưởng và cài đặt.
+            </p>
+            <div class="max-w-xs mx-auto flex gap-2 pt-1">
+              <input id="pinInput" type="password" maxlength="12" placeholder="Nhập mã PIN..."
+                class="flex-1 px-3.5 py-2.5 rounded-xl bg-teal-950 border border-amber-400/40 text-white text-sm text-center tracking-widest focus:outline-none focus:border-amber-400" />
+              <button id="verifyPinBtn" type="button"
+                class="px-4 py-2.5 rounded-xl btn-primary-gold font-extrabold text-xs sm:text-sm">
+                Mở khóa
+              </button>
+            </div>
+            <p id="pinErrorText" class="hidden text-xs text-rose-300 font-bold">Mã PIN không đúng, vui lòng thử lại.</p>
+          </div>
+
+          <!-- Nội dung cài đặt sau khi mở khóa PIN -->
+          <div id="settingsUnlockedBox" class="hidden space-y-6">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h4 class="text-sm sm:text-base font-extrabold text-amber-300">
+                  🎯 Tỷ lệ trúng thưởng (%) cho 8 ô
+                </h4>
+                <span id="normalizedRateSummary" class="text-xs sm:text-sm font-bold text-emerald-300 bg-teal-900 px-3 py-1 rounded-lg border border-emerald-500/30">
+                  Tổng trọng số: 100
+                </span>
+              </div>
+              <p class="text-xs text-teal-200/85 mb-3">
+                Nhập trọng số cho từng ô (tỷ lệ thực tế = trọng số ô ÷ tổng trọng số). Nhập 0 nếu muốn tạm khóa ô đó.
+              </p>
+
+              <div id="weightControlsList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+
+              <div class="flex flex-wrap gap-2.5 mt-4">
+                <button id="saveWeightsBtn" type="button"
+                  class="px-4 py-2.5 rounded-xl btn-primary-gold font-extrabold text-xs sm:text-sm">
+                  💾 Lưu tỷ lệ trúng thưởng
+                </button>
+                <button id="defaultWeightsBtn" type="button"
+                  class="px-4 py-2.5 rounded-xl bg-teal-800 hover:bg-teal-700 text-amber-200 font-bold text-xs sm:text-sm border border-amber-400/35">
+                  ↺ Khôi phục mặc định
+                </button>
+              </div>
+            </div>
+
+            <!-- Đổi mã PIN -->
+            <div class="pt-4 border-t border-amber-400/25">
+              <h4 class="text-sm sm:text-base font-extrabold text-amber-300 mb-2">🔑 Đổi mã PIN quản trị</h4>
+              <div class="flex flex-wrap gap-2 max-w-md">
+                <input id="newPinInput" type="password" maxlength="12" placeholder="Mã PIN mới (tối thiểu 4 ký tự)..."
+                  class="flex-1 min-w-[180px] px-3.5 py-2 rounded-xl bg-teal-950 border border-amber-400/40 text-white text-xs sm:text-sm focus:outline-none focus:border-amber-400" />
+                <button id="saveNewPinBtn" type="button"
+                  class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-teal-950 font-extrabold text-xs sm:text-sm">
+                  Cập nhật PIN
+                </button>
+              </div>
+            </div>
+
+            <!-- Reset giới hạn & lịch sử -->
+            <div class="pt-4 border-t border-amber-400/25">
+              <h4 class="text-sm sm:text-base font-extrabold text-amber-300 mb-2">🔄 Đặt lại dữ liệu &amp; lượt quay hôm nay</h4>
+              <div class="flex flex-wrap gap-2.5">
+                <button id="resetTodaySpinsBtn" type="button"
+                  class="px-4 py-2.5 rounded-xl bg-teal-800 hover:bg-teal-700 text-emerald-200 font-bold text-xs sm:text-sm border border-emerald-400/35">
+                  🔄 Reset lượt quay hôm nay (1/1 &amp; 3/3)
+                </button>
+                <button id="wipeHistoryBtn" type="button"
+                  class="px-4 py-2.5 rounded-xl bg-rose-950 hover:bg-rose-900 text-rose-200 font-bold text-xs sm:text-sm border border-rose-500/40">
+                  🗑️ Xóa toàn bộ lịch sử
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. DỮ LIỆU 8 Ô GIẢI THƯỞNG CHÍNH XÁC & PHỐI MÀU TƯƠNG PHẢN CAO
+      // =========================================================================
+      const DEFAULT_SLICES = [
+        {
+          id: 0,
+          label: 'Voucher 50 buổi tặng 20 buổi, tặng 1 chỉ vàng 9999',
+          icon: '👑',
+          fill: '#fbbf24',
+          textColor: '#1c1202',
+          strokeColor: '#fef9c3',
+          badgeBg: 'bg-amber-400 text-teal-950',
+          weight: 3
+        },
+        {
+          id: 1,
+          label: 'Voucher năm 30 buổi tặng 10 buổi, tặng 0,5 chỉ vàng 9999',
+          icon: '🪙',
+          fill: '#991b1b',
+          textColor: '#fef9c3',
+          strokeColor: '#450a0a',
+          badgeBg: 'bg-red-900 text-amber-200',
+          weight: 5
+        },
+        {
+          id: 2,
+          label: 'Voucher 20 Buổi',
+          icon: '🎟️',
+          fill: '#fef3c7',
+          textColor: '#042f2e',
+          strokeColor: '#ffffff',
+          badgeBg: 'bg-amber-100 text-teal-950',
+          weight: 12
+        },
+        {
+          id: 3,
+          label: 'Voucher 10 Buổi',
+          icon: '🎫',
+          fill: '#7f1d1d',
+          textColor: '#fef08a',
+          strokeColor: '#450a0a',
+          badgeBg: 'bg-red-950 text-amber-300',
+          weight: 18
+        },
+        {
+          id: 4,
+          label: 'Voucher Giảm 50%',
+          icon: '🔥',
+          fill: '#f59e0b',
+          textColor: '#111827',
+          strokeColor: '#fef08a',
+          badgeBg: 'bg-amber-500 text-gray-950',
+          weight: 15
+        },
+        {
+          id: 5,
+          label: 'Quà Tặng Bí Mật',
+          icon: '🎁',
+          fill: '#881337',
+          textColor: '#fef9c3',
+          strokeColor: '#4c0519',
+          badgeBg: 'bg-rose-950 text-amber-200',
+          weight: 17
+        },
+        {
+          id: 6,
+          label: 'Voucher Giảm 20%',
+          icon: '✨',
+          fill: '#ecfdf5',
+          textColor: '#042f2e',
+          strokeColor: '#ffffff',
+          badgeBg: 'bg-emerald-100 text-teal-950',
+          weight: 20
+        },
+        {
+          id: 7,
+          label: 'Chúc May Mắn Lần Sau',
+          icon: '🍀',
+          fill: '#0f766e',
+          textColor: '#fef08a',
+          strokeColor: '#042f2e',
+          badgeBg: 'bg-teal-800 text-amber-300',
+          weight: 15
+        }
+      ];
+
+      const STORAGE_KEYS = {
+        WEIGHTS: 'vqmm_le_hoi_vang_weights_v1',
+        HISTORY: 'vqmm_le_hoi_vang_history_v1',
+        TRIAL_DAILY: 'vqmm_le_hoi_vang_trial_daily_v1',
+        OFFICIAL_DAILY: 'vqmm_le_hoi_vang_official_daily_v1',
+        ADMIN_PIN: 'vqmm_le_hoi_vang_admin_pin_v1'
+      };
+
+      const MAX_TRIAL_PER_DAY = 3;
+      const MAX_OFFICIAL_PER_DAY = 1;
+      const DEFAULT_PIN = '1234';
+
+      let slices = loadSlicesWithWeights();
+      let rotationAngle = 0;
+      let spinning = false;
+      let audioEnabled = true;
+      let audioContext = null;
+      let pinUnlocked = false;
+      let lastPointerSector = -1;
+
+      // =========================================================================
+      // 2. HÀM HỖ TRỢ NGÀY GIỜ & LƯU TRỮ LOCALSTORAGE
+      // =========================================================================
+      function getDateKey(d = new Date()) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function formatVNDate(d = new Date()) {
+        const day = String(d.getDate()).padStart(2, '0');
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const y = d.getFullYear();
+        return `${day}/${m}/${y}`;
+      }
+
+      function formatVNTime(d = new Date()) {
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        const ss = String(d.getSeconds()).padStart(2, '0');
+        return `${hh}:${mm}:${ss} - ${formatVNDate(d)}`;
+      }
+
+      function safeReadJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function safeWriteJson(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (err) {
+          // Bỏ qua nếu trình duyệt chặn storage
+        }
+      }
+
+      function loadSlicesWithWeights() {
+        const savedWeights = safeReadJson(STORAGE_KEYS.WEIGHTS, null);
+        if (Array.isArray(savedWeights) && savedWeights.length === DEFAULT_SLICES.length) {
+          return DEFAULT_SLICES.map((s, idx) => ({
+            ...s,
+            weight: Math.max(0, Number(savedWeights[idx]) || 0)
+          }));
+        }
+        return DEFAULT_SLICES.map((s) => ({ ...s }));
+      }
+
+      function persistWeights() {
+        safeWriteJson(STORAGE_KEYS.WEIGHTS, slices.map((s) => s.weight));
+      }
+
+      function getPrizeHistory() {
+        const list = safeReadJson(STORAGE_KEYS.HISTORY, []);
+        return Array.isArray(list) ? list : [];
+      }
+
+      function appendPrizeHistory(entry) {
+        const list = getPrizeHistory();
+        list.unshift(entry);
+        safeWriteJson(STORAGE_KEYS.HISTORY, list);
+        refreshHistoryCounter();
+      }
+
+      function getTrialUsedToday() {
+        const map = safeReadJson(STORAGE_KEYS.TRIAL_DAILY, {});
+        return Number(map[getDateKey()]) || 0;
+      }
+
+      function recordTrialSpinToday() {
+        const key = getDateKey();
+        const map = safeReadJson(STORAGE_KEYS.TRIAL_DAILY, {});
+        map[key] = (Number(map[key]) || 0) + 1;
+        safeWriteJson(STORAGE_KEYS.TRIAL_DAILY, map);
+        refreshQuotaStatus();
+      }
+
+      function getOfficialTodayState() {
+        const map = safeReadJson(STORAGE_KEYS.OFFICIAL_DAILY, {});
+        const state = map[getDateKey()];
+        return {
+          phones: Array.isArray(state?.phones) ? state.phones : [],
+          deviceUsed: Boolean(state?.deviceUsed)
+        };
+      }
+
+      function recordOfficialSpinToday(phone) {
+        const key = getDateKey();
+        const map = safeReadJson(STORAGE_KEYS.OFFICIAL_DAILY, {});
+        const current = map[key] || { phones: [], deviceUsed: false };
+        const phones = Array.isArray(current.phones) ? current.phones : [];
+        if (!phones.includes(phone)) {
+          phones.push(phone);
+        }
+        map[key] = {
+          phones,
+          deviceUsed: true
+        };
+        safeWriteJson(STORAGE_KEYS.OFFICIAL_DAILY, map);
+        refreshQuotaStatus();
+      }
+
+      function checkOfficialEligibility(phone) {
+        const todayState = getOfficialTodayState();
+        const todayStr = formatVNDate();
+        const history = getPrizeHistory();
+
+        const phoneAlreadySpun =
+          todayState.phones.includes(phone) ||
+          history.some((item) => item.phone === phone && String(item.time || '').includes(todayStr));
+
+        return {
+          phoneAlreadySpun,
+          deviceAlreadySpun: todayState.deviceUsed
+        };
+      }
+
+      function getAdminPin() {
+        try {
+          return localStorage.getItem(STORAGE_KEYS.ADMIN_PIN) || DEFAULT_PIN;
+        } catch (err) {
+          return DEFAULT_PIN;
+        }
+      }
+
+      // =========================================================================
+      // 3. ÂM THANH WEB AUDIO API (AN TOÀN VỚI AUTOPLAY BLOCK)
+      // =========================================================================
+      function ensureAudioContext() {
+        try {
+          if (!audioContext) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) {
+              audioContext = new Ctx();
+            }
+          }
+          if (audioContext && audioContext.state === 'suspended') {
+            audioContext.resume().catch(() => {});
+          }
+        } catch (err) {
+          // Không lỗi nếu bị chặn
+        }
+      }
+
+      function playTickSound() {
+        if (!audioEnabled) return;
+        try {
+          ensureAudioContext();
+          if (!audioContext) return;
+          const now = audioContext.currentTime;
+          const osc = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(820, now);
+          osc.frequency.exponentialRampToValueAtTime(210, now + 0.04);
+
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+
+          osc.connect(gain);
+          gain.connect(audioContext.destination);
+          osc.start(now);
+          osc.stop(now + 0.045);
+        } catch (err) {}
+      }
+
+      function playCelebrateSound(isRealWin) {
+        if (!audioEnabled) return;
+        try {
+          ensureAudioContext();
+          if (!audioContext) return;
+          const freqs = isRealWin ? [523.25, 659.25, 783.99, 1046.5] : [440, 554.37, 659.25];
+          const lengths = isRealWin ? [0.12, 0.12, 0.14, 0.36] : [0.12, 0.12, 0.24];
+          let cursor = audioContext.currentTime;
+
+          freqs.forEach((f, idx) => {
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, cursor);
+            gain.gain.setValueAtTime(0.22, cursor);
+            gain.gain.exponentialRampToValueAtTime(0.001, cursor + lengths[idx]);
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+            osc.start(cursor);
+            osc.stop(cursor + lengths[idx]);
+            cursor += lengths[idx] * 0.88;
+          });
+        } catch (err) {}
+      }
+
+      // =========================================================================
+      // 4. VẼ VÒNG QUAY 800x800 VỚI CHỮ TO, ĐẬM, TƯƠNG PHẢN CAO, DỄ ĐỌC
+      // =========================================================================
+      const canvas = document.getElementById('luckyWheelCanvas');
+      const ctx = canvas.getContext('2d');
+      const bezelEl = document.getElementById('wheelBezel');
+      const ledRingEl = document.getElementById('ledRing');
+
+      // Tách từ thành các dòng cân đối, ưu tiên giữ cụm số lượng/tiền tệ rõ ràng
+      function wrapSliceLabelToLines(text, maxLines = 4) {
+        const words = text.trim().split(/\s+/);
+        if (words.length <= 2) return words;
+
+        // Các cụm từ khóa ưu tiên giữ liền mạch khi có thể
+        const lines = [];
+        let current = '';
+
+        for (let i = 0; i < words.length; i++) {
+          const w = words[i];
+          const candidate = current ? `${current} ${w}` : w;
+
+          // Ngắt dòng tự nhiên khi gặp dấu phẩy hoặc đạt độ dài khoảng 12-15 ký tự
+          const endsWithComma = w.endsWith(',');
+          const shouldBreak =
+            (current.length >= 11 && candidate.length > 14) ||
+            (endsWithComma && current.length >= 6);
+
+          if (current && shouldBreak && lines.length < maxLines - 1) {
+            lines.push(current);
+            current = w;
+          } else {
+            current = candidate;
+          }
+        }
+        if (current) {
+          if (lines.length >= maxLines) {
+            lines[lines.length - 1] = `${lines[lines.length - 1]} ${current}`;
+          } else {
+            lines.push(current);
+          }
+        }
+
+        // Nếu chỉ có 2 dòng và dòng đầu quá dài, chia cân bằng hơn
+        if (lines.length === 2 && lines[0].length > 18 && words.length >= 3) {
+          const mid = Math.ceil(words.length / 2);
+          return [words.slice(0, mid).join(' '), words.slice(mid).join(' ')];
+        }
+
+        return lines;
+      }
+
+      function layoutPerimeterLeds() {
+        const rect = bezelEl.getBoundingClientRect();
+        const w = rect.width || 360;
+        const h = rect.height || 360;
+        const cx = w / 2;
+        const cy = h / 2;
+        const r = Math.min(cx, cy) - 7;
+        const count = 24;
+
+        ledRingEl.innerHTML = '';
+        for (let i = 0; i < count; i++) {
+          const theta = (i * 2 * Math.PI) / count;
+          const x = cx + r * Math.cos(theta);
+          const y = cy + r * Math.sin(theta);
+          const dot = document.createElement('span');
+          dot.className = `perimeter-led ${i % 2 === 1 ? 'alt' : ''}`;
+          dot.style.left = `${x}px`;
+          dot.style.top = `${y}px`;
+          ledRingEl.appendChild(dot);
+        }
+      }
+
+      function syncResponsiveWheelDisplay() {
+        const vw = window.innerWidth;
+        let displayPx = 440;
+        if (vw < 390) displayPx = 316;
+        else if (vw < 640) displayPx = 356;
+        else if (vw < 1024) displayPx = 410;
+        else displayPx = 456;
+
+        canvas.style.width = `${displayPx}px`;
+        canvas.style.height = `${displayPx}px`;
+        layoutPerimeterLeds();
+        drawLuckyWheel();
+      }
+
+      function drawLuckyWheel() {
+        // Canvas nội bộ luôn 800x800 để sắc nét trên mọi màn hình
+        const W = canvas.width;
+        const H = canvas.height;
+        const cx = W / 2;
+        const cy = H / 2;
+        const outerR = W / 2 - 6;
+        const hubR = outerR * 0.13; // Tâm gọn gàng ~13% bán kính
+        const count = slices.length;
+        const arc = (2 * Math.PI) / count;
+
+        ctx.clearRect(0, 0, W, H);
+
+        for (let i = 0; i < count; i++) {
+          const slice = slices[i];
+          const startA = rotationAngle + i * arc;
+          const endA = startA + arc;
+          const midA = startA + arc / 2;
+
+          // 1. Vẽ rẻ quạt
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, outerR, startA, endA);
+          ctx.closePath();
+          ctx.fillStyle = slice.fill;
+          ctx.fill();
+
+          // Đường phân cách rõ nét giữa các ô
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#fbbf24';
+          ctx.stroke();
+          ctx.restore();
+
+          // 2. Vẽ chữ & icon dọc theo bán kính của từng ô
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(midA);
+
+          // Đinh tán kim loại ở mép ngoài
+          ctx.beginPath();
+          ctx.arc(outerR - 14, 0, 6, 0, 2 * Math.PI);
+          ctx.fillStyle = '#fef08a';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#78350f';
+          ctx.stroke();
+
+          // Icon đặt gần rìa ngoài (bán kính ~0.86 * outerR)
+          const iconRadius = outerR * 0.855;
+          ctx.font = '900 34px "Inter", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(slice.icon, iconRadius, 0);
+
+          // Vùng chữ chính nằm rộng từ tâm hubR đến sát icon (khoảng 0.22 * outerR -> 0.76 * outerR)
+          const isLongLabel = slice.label.length > 26;
+          const lines = wrapSliceLabelToLines(slice.label, isLongLabel ? 4 : 2);
+          const textBandCenterR = outerR * (isLongLabel ? 0.50 : 0.49);
+
+          // Cỡ chữ mục tiêu lớn trên canvas 800px (24px - 30px)
+          let fontSize = isLongLabel ? 24 : 29;
+          const minReadableSize = isLongLabel ? 19 : 23;
+
+          // Bề rộng dây cung khả dụng tại vị trí chữ
+          const availableWidth = 2 * textBandCenterR * Math.sin(arc / 2) * 0.88;
+
+          ctx.lineJoin = 'round';
+          ctx.miterLimit = 2;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          while (fontSize > minReadableSize) {
+            ctx.font = `900 ${fontSize}px "Inter", sans-serif`;
+            const widest = Math.max(...lines.map((ln) => ctx.measureText(ln).width));
+            if (widest <= availableWidth) break;
+            fontSize -= 1;
+          }
+
+          ctx.font = `900 ${fontSize}px "Inter", sans-serif`;
+          const lineStep = fontSize * 1.18;
+          const blockHeight = (lines.length - 1) * lineStep;
+
+          lines.forEach((line, idx) => {
+            const yPos = -blockHeight / 2 + idx * lineStep;
+            // Viền halo tương phản giúp chữ nổi bật trên mọi nền
+            ctx.lineWidth = Math.max(4, fontSize * 0.18);
+            ctx.strokeStyle = slice.strokeColor;
+            ctx.strokeText(line, textBandCenterR, yPos);
+
+            ctx.fillStyle = slice.textColor;
+            ctx.fillText(line, textBandCenterR, yPos);
+          });
+
+          ctx.restore();
+        }
+
+        // Vòng tròn viền quanh tâm nhỏ gọn
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, hubR + 4, 0, 2 * Math.PI);
+        ctx.fillStyle = '#78350f';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#fef08a';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 5. CHỌN GIẢI THEO TỶ LỆ & QUAY VÒNG QUAY MƯỢT MÀ
+      // =========================================================================
+      function pickWeightedSliceIndex() {
+        const total = slices.reduce((acc, s) => acc + Math.max(0, Number(s.weight) || 0), 0);
+        if (total <= 0) {
+          return Math.floor(Math.random() * slices.length);
+        }
+        let r = Math.random() * total;
+        for (let i = 0; i < slices.length; i++) {
+          const w = Math.max(0, Number(slices[i].weight) || 0);
+          if (r < w) return i;
+          r -= w;
+        }
+        return 0;
+      }
+
+      function runWheelAnimation(mode, customer) {
+        if (spinning) return;
+        spinning = true;
+        setAllSpinControlsDisabled(true);
+        hideFormAlert();
+        ensureAudioContext();
+
+        const targetIndex = pickWeightedSliceIndex();
+        const count = slices.length;
+        const arc = (2 * Math.PI) / count;
+        const pointerAngle = 1.5 * Math.PI; // Đỉnh vòng quay (-90 deg mod 2pi)
+
+        const offsetJitter = (Math.random() - 0.5) * (arc * 0.52);
+        const sliceCenterAngle = targetIndex * arc + arc / 2 + offsetJitter;
+        let desiredEndRotation = pointerAngle - sliceCenterAngle;
+
+        const extraTurns = (6 + Math.floor(Math.random() * 3)) * 2 * Math.PI;
+        while (desiredEndRotation <= rotationAngle + extraTurns) {
+          desiredEndRotation += 2 * Math.PI;
+        }
+
+        const startRot = rotationAngle;
+        const deltaRot = desiredEndRotation - startRot;
+        const durationMs = 5000;
+        const t0 = performance.now();
+        const pointerNode = document.getElementById('wheelPointer');
+
+        function step(now) {
+          const elapsed = now - t0;
+          const t = Math.min(elapsed / durationMs, 1);
+          const eased = 1 - Math.pow(1 - t, 4);
+          rotationAngle = startRot + deltaRot * eased;
+          drawLuckyWheel();
+
+          const norm = (((pointerAngle - rotationAngle) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+          const sector = Math.floor(norm / arc);
+          if (sector !== lastPointerSector) {
+            lastPointerSector = sector;
+            playTickSound();
+            pointerNode.classList.add('tick-kick');
+            setTimeout(() => pointerNode.classList.remove('tick-kick'), 65);
+          }
+
+          if (t < 1) {
+            requestAnimationFrame(step);
+          } else {
+            rotationAngle = desiredEndRotation % (2 * Math.PI);
+            drawLuckyWheel();
+            spinning = false;
+            setAllSpinControlsDisabled(false);
+            finishSpin(mode, slices[targetIndex], customer);
+          }
+        }
+
+        requestAnimationFrame(step);
+      }
+
+      function finishSpin(mode, wonSlice, customer) {
+        if (mode === 'trial') {
+          recordTrialSpinToday();
+          playCelebrateSound(false);
+          openOutcomeModal({
+            isTrial: true,
+            slice: wonSlice,
+            entry: null
+          });
+          return;
+        }
+
+        // Chế độ quay thưởng chính thức
+        recordOfficialSpinToday(customer.phone);
+        const code = `LV${Math.floor(100000 + Math.random() * 900000)}`;
+        const entry = {
+          name: customer.name,
+          phone: customer.phone,
+          prize: wonSlice.label,
+          icon: wonSlice.icon,
+          code,
+          time: formatVNTime()
+        };
+
+        appendPrizeHistory(entry);
+
+        const isMiss = wonSlice.label.toLowerCase().includes('may mắn lần sau');
+        playCelebrateSound(!isMiss);
+        if (!isMiss) {
+          triggerConfettiBurst();
+        }
+
+        openOutcomeModal({
+          isTrial: false,
+          slice: wonSlice,
+          entry
+        });
+      }
+
+      // =========================================================================
+      // 6. KIỂM TRA FORM & CẬP NHẬT TRẠNG THÁI LƯỢT QUAY
+      // =========================================================================
+      const fullNameInput = document.getElementById('fullNameInput');
+      const phoneInput = document.getElementById('phoneInput');
+      const formAlertBanner = document.getElementById('formAlertBanner');
+
+      function showFormAlert(message, kind = 'error') {
+        formAlertBanner.textContent = message;
+        formAlertBanner.classList.remove(
+          'hidden',
+          'bg-rose-950/90',
+          'border-rose-500/70',
+          'text-rose-200',
+          'bg-amber-950/90',
+          'border-amber-400/70',
+          'text-amber-200'
+        );
+        if (kind === 'error') {
+          formAlertBanner.classList.add('bg-rose-950/90', 'border-rose-500/70', 'text-rose-200');
+        } else {
+          formAlertBanner.classList.add('bg-amber-950/90', 'border-amber-400/70', 'text-amber-200');
+        }
+      }
+
+      function hideFormAlert() {
+        formAlertBanner.classList.add('hidden');
+      }
+
+      function validateOfficialCustomer() {
+        const name = fullNameInput.value.trim();
+        const phone = phoneInput.value.replace(/\D/g, '');
+
+        if (name.length < 2) {
+          showFormAlert('Vui lòng nhập đầy đủ Họ và tên trước khi bắt đầu quay thưởng.', 'error');
+          fullNameInput.focus();
+          return null;
+        }
+
+        const vnPhoneRegex = /^0\d{9}$/;
+        if (!vnPhoneRegex.test(phone)) {
+          showFormAlert('Số điện thoại không hợp lệ! Vui lòng nhập đúng 10 chữ số bắt đầu bằng số 0 (VD: 0912345678).', 'error');
+          phoneInput.focus();
+          return null;
+        }
+
+        const eligibility = checkOfficialEligibility(phone);
+        if (eligibility.phoneAlreadySpun) {
+          showFormAlert(`Số điện thoại ${phone} đã sử dụng hết lượt quay thưởng chính thức hôm nay (1 lần/ngày).`, 'warn');
+          return null;
+        }
+        if (eligibility.deviceAlreadySpun) {
+          showFormAlert('Thiết bị này đã thực hiện lượt quay thưởng chính thức hôm nay. Mỗi ngày mỗi khách hàng chỉ được quay 1 lần!', 'warn');
+          return null;
+        }
+
+        return { name, phone };
+      }
+
+      function handleOfficialSpinClick() {
+        if (spinning) return;
+        const customer = validateOfficialCustomer();
+        if (!customer) return;
+        runWheelAnimation('official', customer);
+      }
+
+      function handleTrialSpinClick() {
+        if (spinning) return;
+        const used = getTrialUsedToday();
+        if (used >= MAX_TRIAL_PER_DAY) {
+          showFormAlert('Bạn đã dùng hết 3 lượt quay thử hôm nay. Hãy nhập thông tin để quay thưởng chính thức!', 'warn');
+          return;
+        }
+        runWheelAnimation('trial', null);
+      }
+
+      function setAllSpinControlsDisabled(disabled) {
+        document.getElementById('officialSpinBtn').disabled = disabled;
+        document.getElementById('centerHubBtn').disabled = disabled;
+        const trialLeft = Math.max(0, MAX_TRIAL_PER_DAY - getTrialUsedToday());
+        document.getElementById('trialSpinBtn').disabled = disabled || trialLeft <= 0;
+      }
+
+      function refreshQuotaStatus() {
+        const trialUsed = getTrialUsedToday();
+        const trialLeft = Math.max(0, MAX_TRIAL_PER_DAY - trialUsed);
+        const officialState = getOfficialTodayState();
+        const officialLeft = officialState.deviceUsed ? 0 : MAX_OFFICIAL_PER_DAY;
+
+        document.getElementById('trialRemainingText').textContent = `${trialLeft}/${MAX_TRIAL_PER_DAY} lượt`;
+        document.getElementById('officialRemainingText').textContent = `${officialLeft}/${MAX_OFFICIAL_PER_DAY} lượt`;
+        document.getElementById('trialSpinBtnLabel').textContent =
+          trialLeft > 0 ? `QUAY THỬ (CÒN ${trialLeft}/${MAX_TRIAL_PER_DAY} LƯỢT)` : 'HẾT LƯỢT QUAY THỬ (0/3)';
+
+        document.getElementById('trialSpinBtn').disabled = spinning || trialLeft <= 0;
+      }
+
+      function refreshHistoryCounter() {
+        document.getElementById('historyBadgeCount').textContent = String(getPrizeHistory().length);
+      }
+
+      // =========================================================================
+      // 7. DANH SÁCH 8 GIẢI THƯỞNG THAM CHIẾU & MODAL KẾT QUẢ
+      // =========================================================================
+      function renderPrizeReferenceCards() {
+        const grid = document.getElementById('prizeReferenceGrid');
+        grid.innerHTML = slices
+          .map(
+            (s, idx) => `
+          <div class="p-3.5 sm:p-4 rounded-2xl bg-teal-950/80 border border-amber-400/30 flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl ${s.badgeBg} flex items-center justify-center text-xl font-black flex-shrink-0 shadow">
+              ${s.icon}
+            </div>
+            <div class="min-w-0">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400/90 block">
+                Ô số ${idx + 1}
+              </span>
+              <p class="text-sm sm:text-base font-extrabold text-white leading-snug mt-0.5 break-words">
+                ${escapeHtml(s.label)}
+              </p>
+            </div>
+          </div>
+        `
+          )
+          .join('');
+      }
+
+      const outcomeModal = document.getElementById('outcomeModal');
+      let latestTicketCode = '';
+
+      function openOutcomeModal({ isTrial, slice, entry }) {
+        const badge = document.getElementById('outcomeBadge');
+        const iconEl = document.getElementById('outcomeIcon');
+        const titleEl = document.getElementById('outcomeTitle');
+        const subtitleEl = document.getElementById('outcomeSubtitle');
+        const prizeTextEl = document.getElementById('outcomePrizeText');
+        const receiptBlock = document.getElementById('officialReceiptBlock');
+        const trialBlock = document.getElementById('trialNoticeBlock');
+        const copyFeedback = document.getElementById('copyReceiptFeedback');
+
+        copyFeedback.classList.add('hidden');
+        iconEl.textContent = slice.icon;
+        prizeTextEl.textContent = slice.label;
+
+        if (isTrial) {
+          badge.textContent = 'KẾT QUẢ QUAY THỬ';
+          badge.className = 'inline-block px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider mb-3 bg-teal-800 text-amber-300 border border-amber-400/50';
+          titleEl.textContent = 'TRẢI NGHIỆM QUAY THỬ';
+          subtitleEl.textContent = 'Ô bạn vừa dừng lại trong lượt quay thử:';
+          receiptBlock.classList.add('hidden');
+          trialBlock.classList.remove('hidden');
+        } else {
+          const isMiss = slice.label.toLowerCase().includes('may mắn lần sau');
+          badge.textContent = isMiss ? 'KẾT QUẢ QUAY THƯỞNG' : 'PHIẾU TRÚNG THƯỞNG CHÍNH THỨC';
+          badge.className = 'inline-block px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider mb-3 bg-amber-400 text-teal-950';
+          titleEl.textContent = isMiss ? 'HẸN GẶP LẠI BẠN!' : 'CHÚC MỪNG TRÚNG THƯỞNG!';
+          subtitleEl.textContent = isMiss
+            ? 'Cảm ơn bạn đã tham gia Lễ Hội Vàng hôm nay:'
+            : 'Bạn đã chính thức trúng giải:';
+
+          document.getElementById('receiptName').textContent = entry.name;
+          document.getElementById('receiptPhone').textContent = entry.phone;
+          document.getElementById('receiptTime').textContent = entry.time;
+          document.getElementById('receiptCode').textContent = entry.code;
+          latestTicketCode = entry.code;
+
+          trialBlock.classList.add('hidden');
+          receiptBlock.classList.remove('hidden');
+        }
+
+        outcomeModal.classList.remove('hidden');
+        outcomeModal.classList.add('flex');
+      }
+
+      function copyTextViaExecCommand(text) {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (err) {
+          ok = false;
+        }
+        document.body.removeChild(area);
+        return ok;
+      }
+
+      function triggerConfettiBurst() {
+        try {
+          const c = document.getElementById('confettiLayer');
+          const g = c.getContext('2d');
+          c.width = window.innerWidth;
+          c.height = window.innerHeight;
+
+          const palette = ['#fef08a', '#fbbf24', '#f59e0b', '#34d399', '#f87171', '#ffffff'];
+          const pieces = Array.from({ length: 120 }, () => ({
+            x: Math.random() * c.width,
+            y: -20 - Math.random() * c.height * 0.6,
+            w: 7 + Math.random() * 8,
+            h: 4 + Math.random() * 6,
+            color: palette[Math.floor(Math.random() * palette.length)],
+            vy: 2.8 + Math.random() * 4.2,
+            vx: (Math.random() - 0.5) * 3,
+            rot: Math.random() * 360,
+            vRot: (Math.random() - 0.5) * 9
+          }));
+
+          let tick = 0;
+          function frame() {
+            g.clearRect(0, 0, c.width, c.height);
+            pieces.forEach((p) => {
+              p.y += p.vy;
+              p.x += p.vx;
+              p.rot += p.vRot;
+              g.save();
+              g.translate(p.x, p.y);
+              g.rotate((p.rot * Math.PI) / 180);
+              g.fillStyle = p.color;
+              g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+              g.restore();
+            });
+            tick += 1;
+            if (tick < 165) {
+              requestAnimationFrame(frame);
+            } else {
+              g.clearRect(0, 0, c.width, c.height);
+            }
+          }
+          requestAnimationFrame(frame);
+        } catch (err) {}
+      }
+
+      // =========================================================================
+      // 8. MODAL CÀI ĐẶT & LỊCH SỬ (ADMIN)
+      // =========================================================================
+      const adminModal = document.getElementById('adminModal');
+      const tabHistoryBtn = document.getElementById('tabHistoryBtn');
+      const tabSettingsBtn = document.getElementById('tabSettingsBtn');
+      const historyPanel = document.getElementById('historyPanel');
+      const settingsPanel = document.getElementById('settingsPanel');
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function showAdminNotice(msg) {
+        const box = document.getElementById('adminNoticeBox');
+        box.textContent = msg;
+        box.classList.remove('hidden');
+        setTimeout(() => box.classList.add('hidden'), 3200);
+      }
+
+      function renderHistoryRows(keyword = '') {
+        const tbody = document.getElementById('historyTableBody');
+        const all = getPrizeHistory();
+        const q = keyword.trim().toLowerCase();
+
+        const filtered = q
+          ? all.filter(
+              (item) =>
+                String(item.name || '').toLowerCase().includes(q) ||
+                String(item.phone || '').toLowerCase().includes(q) ||
+                String(item.prize || '').toLowerCase().includes(q) ||
+                String(item.code || '').toLowerCase().includes(q)
+            )
+          : all;
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="5" class="py-8 px-4 text-center text-teal-300/75">
+                ${q ? 'Không tìm thấy bản ghi khớp từ khóa.' : 'Chưa có lượt quay thưởng chính thức nào.'}
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = filtered
+          .map(
+            (item, i) => `
+          <tr class="hover:bg-teal-900/45 transition">
+            <td class="py-3 px-3 text-teal-300 font-bold">${filtered.length - i}</td>
+            <td class="py-3 px-3 font-bold text-white">${escapeHtml(item.name)}</td>
+            <td class="py-3 px-3 font-mono font-semibold text-amber-300">${escapeHtml(item.phone)}</td>
+            <td class="py-3 px-3 font-bold text-emerald-200">${escapeHtml(item.icon || '🎁')} ${escapeHtml(item.prize)}</td>
+            <td class="py-3 px-3 text-xs text-teal-200">
+              <span class="font-mono font-black text-amber-300 block">${escapeHtml(item.code)}</span>
+              <span>${escapeHtml(item.time)}</span>
+            </td>
+          </tr>
+        `
+          )
+          .join('');
+      }
+
+      function renderWeightInputs() {
+        const listEl = document.getElementById('weightControlsList');
+        listEl.innerHTML = slices
+          .map(
+            (s, idx) => `
+          <div class="p-3 rounded-xl bg-teal-900/60 border border-amber-400/25 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-lg flex-shrink-0">${s.icon}</span>
+              <span class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(s.label)}</span>
+            </div>
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+              <input type="number" min="0" max="1000" data-slice-weight-idx="${idx}" value="${s.weight}"
+                class="slice-weight-input w-20 px-2.5 py-1.5 rounded-lg bg-teal-950 border border-amber-400/40 text-amber-300 font-extrabold text-xs sm:text-sm text-right focus:outline-none focus:border-amber-400" />
+              <span class="text-xs font-bold text-teal-300">%</span>
+            </div>
+          </div>
+        `
+          )
+          .join('');
+
+        updateRateSummary();
+        listEl.querySelectorAll('.slice-weight-input').forEach((inp) => {
+          inp.addEventListener('input', updateRateSummary);
+        });
+      }
+
+      function updateRateSummary() {
+        const inputs = Array.from(document.querySelectorAll('.slice-weight-input'));
+        const weights = inputs.map((el) => Math.max(0, Number(el.value) || 0));
+        const sum = weights.reduce((a, b) => a + b, 0);
+        const topProb = sum > 0 ? ((weights[0] / sum) * 100).toFixed(1) : '0.0';
+        document.getElementById('normalizedRateSummary').textContent =
+          `Tổng trọng số: ${sum} • Ô 1: ${topProb}%`;
+      }
+
+      function switchToHistoryTab() {
+        tabHistoryBtn.classList.add('border-amber-400', 'text-amber-300', 'bg-teal-900/60');
+        tabHistoryBtn.classList.remove('border-transparent', 'text-teal-200');
+        tabSettingsBtn.classList.remove('border-amber-400', 'text-amber-300', 'bg-teal-900/60');
+        tabSettingsBtn.classList.add('border-transparent', 'text-teal-200');
+        historyPanel.classList.remove('hidden');
+        settingsPanel.classList.add('hidden');
+        renderHistoryRows(document.getElementById('historySearchInput').value);
+      }
+
+      function switchToSettingsTab() {
+        tabSettingsBtn.classList.add('border-amber-400', 'text-amber-300', 'bg-teal-900/60');
+        tabSettingsBtn.classList.remove('border-transparent', 'text-teal-200');
+        tabHistoryBtn.classList.remove('border-amber-400', 'text-amber-300', 'bg-teal-900/60');
+        tabHistoryBtn.classList.add('border-transparent', 'text-teal-200');
+        settingsPanel.classList.remove('hidden');
+        historyPanel.classList.add('hidden');
+        if (pinUnlocked) {
+          renderWeightInputs();
+        }
+      }
+
+      // =========================================================================
+      // 9. GẮN SỰ KIỆN & KHỞI TẠO
+      // =========================================================================
+      document.getElementById('officialSpinBtn').addEventListener('click', handleOfficialSpinClick);
+      document.getElementById('centerHubBtn').addEventListener('click', handleOfficialSpinClick);
+      document.getElementById('trialSpinBtn').addEventListener('click', handleTrialSpinClick);
+
+      phoneInput.addEventListener('input', (e) => {
+        e.target.value = e.target.value.replace(/\D/g, '');
+        hideFormAlert();
+      });
+      fullNameInput.addEventListener('input', hideFormAlert);
+
+      document.getElementById('closeOutcomeModalBtn').addEventListener('click', () => {
+        outcomeModal.classList.add('hidden');
+        outcomeModal.classList.remove('flex');
+      });
+
+      document.getElementById('copyReceiptBtn').addEventListener('click', () => {
+        const ok = copyTextViaExecCommand(latestTicketCode);
+        const fb = document.getElementById('copyReceiptFeedback');
+        fb.textContent = ok ? `Đã sao chép mã: ${latestTicketCode}` : 'Vui lòng copy mã thủ công.';
+        fb.classList.remove('hidden');
+      });
+
+      document.getElementById('openAdminModalBtn').addEventListener('click', () => {
+        document.getElementById('historySearchInput').value = '';
+        switchToHistoryTab();
+        adminModal.classList.remove('hidden');
+        adminModal.classList.add('flex');
+      });
+
+      document.getElementById('closeAdminModalBtn').addEventListener('click', () => {
+        adminModal.classList.add('hidden');
+        adminModal.classList.remove('flex');
+      });
+
+      tabHistoryBtn.addEventListener('click', switchToHistoryTab);
+      tabSettingsBtn.addEventListener('click', switchToSettingsTab);
+
+      document.getElementById('historySearchInput').addEventListener('input', (e) => {
+        renderHistoryRows(e.target.value);
+      });
+
+      document.getElementById('verifyPinBtn').addEventListener('click', () => {
+        const entered = document.getElementById('pinInput').value.trim();
+        const errEl = document.getElementById('pinErrorText');
+        if (entered === getAdminPin()) {
+          pinUnlocked = true;
+          errEl.classList.add('hidden');
+          document.getElementById('pinGateBox').classList.add('hidden');
+          document.getElementById('settingsUnlockedBox').classList.remove('hidden');
+          renderWeightInputs();
+        } else {
+          errEl.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('saveWeightsBtn').addEventListener('click', () => {
+        document.querySelectorAll('.slice-weight-input').forEach((inp) => {
+          const idx = Number(inp.dataset.sliceWeightIdx);
+          slices[idx].weight = Math.max(0, Number(inp.value) || 0);
+        });
+        persistWeights();
+        switchToHistoryTab();
+        showAdminNotice('✅ Đã lưu cấu hình tỷ lệ trúng thưởng mới.');
+      });
+
+      document.getElementById('defaultWeightsBtn').addEventListener('click', () => {
+        slices = DEFAULT_SLICES.map((s) => ({ ...s }));
+        persistWeights();
+        renderWeightInputs();
+      });
+
+      document.getElementById('saveNewPinBtn').addEventListener('click', () => {
+        const inputEl = document.getElementById('newPinInput');
+        const nextPin = inputEl.value.trim();
+        if (nextPin.length < 4) {
+          switchToHistoryTab();
+          showAdminNotice('⚠️ Mã PIN mới cần có ít nhất 4 ký tự.');
+          return;
+        }
+        try {
+          localStorage.setItem(STORAGE_KEYS.ADMIN_PIN, nextPin);
+        } catch (err) {}
+        inputEl.value = '';
+        switchToHistoryTab();
+        showAdminNotice('🔑 Đã cập nhật mã PIN quản trị thành công.');
+      });
+
+      document.getElementById('resetTodaySpinsBtn').addEventListener('click', () => {
+        try {
+          localStorage.removeItem(STORAGE_KEYS.TRIAL_DAILY);
+          localStorage.removeItem(STORAGE_KEYS.OFFICIAL_DAILY);
+        } catch (err) {}
+        refreshQuotaStatus();
+        switchToHistoryTab();
+        showAdminNotice('🔄 Đã đặt lại lượt quay thử (3/3) và quay thưởng chính thức (1/1) hôm nay.');
+      });
+
+      document.getElementById('wipeHistoryBtn').addEventListener('click', () => {
+        try {
+          localStorage.removeItem(STORAGE_KEYS.HISTORY);
+        } catch (err) {}
+        refreshHistoryCounter();
+        switchToHistoryTab();
+        showAdminNotice('🗑️ Đã xóa toàn bộ lịch sử trúng thưởng.');
+      });
+
+      document.getElementById('copyAllHistoryBtn').addEventListener('click', () => {
+        const list = getPrizeHistory();
+        if (list.length === 0) {
+          showAdminNotice('Chưa có lịch sử để sao chép.');
+          return;
+        }
+        const lines = list.map(
+          (row, idx) =>
+            `${idx + 1}. ${row.name} | SĐT: ${row.phone} | Giải: ${row.prize} | Mã: ${row.code} | ${row.time}`
+        );
+        const ok = copyTextViaExecCommand(lines.join('\n'));
+        showAdminNotice(ok ? '📋 Đã sao chép toàn bộ danh sách trúng thưởng.' : 'Không thể sao chép tự động.');
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        const list = getPrizeHistory();
+        if (list.length === 0) {
+          showAdminNotice('Chưa có dữ liệu để xuất CSV.');
+          return;
+        }
+        const header = ['STT', 'Ho va ten', 'So dien thoai', 'Giai thuong', 'Ma phieu', 'Thoi gian'];
+        const rows = list.map((r, i) => [
+          i + 1,
+          `"${String(r.name || '').replace(/"/g, '""')}"`,
+          `"${String(r.phone || '').replace(/"/g, '""')}"`,
+          `"${String(r.prize || '').replace(/"/g, '""')}"`,
+          `"${String(r.code || '').replace(/"/g, '""')}"`,
+          `"${String(r.time || '').replace(/"/g, '""')}"`
+        ]);
+        const csv = '\uFEFF' + [header.join(','), ...rows.map((line) => line.join(','))].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Lich_Su_Trung_Thuong_${getDateKey()}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showAdminNotice('📥 Đã xuất file CSV thành công.');
+      });
+
+      document.getElementById('soundToggleBtn').addEventListener('click', () => {
+        audioEnabled = !audioEnabled;
+        document.getElementById('iconSoundOn').classList.toggle('hidden', !audioEnabled);
+        document.getElementById('iconSoundOff').classList.toggle('hidden', audioEnabled);
+        if (audioEnabled) {
+          playTickSound();
+        }
+      });
+
+      window.addEventListener('resize', syncResponsiveWheelDisplay);
+      window.addEventListener('load', () => {
+        document.getElementById('currentDateBadge').textContent = `Ngày ${formatVNDate()}`;
+        renderPrizeReferenceCards();
+        syncResponsiveWheelDisplay();
+        refreshQuotaStatus();
+        refreshHistoryCounter();
+      });
+    })();
+  </script>
+</body>
+</html>
